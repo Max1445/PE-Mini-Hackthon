@@ -7,11 +7,11 @@ export default function App() {
     const [risk, setRisk] = useState<RiskLevel | null>(null);
 
     const explanationMap: Record<RiskLevel, string> = {
-        Low: "Indicators remain within safe thresholds. Preventive care is recommended.",
+        Low: "Patient indicators remain within safe thresholds. Preventive care and routine monitoring are recommended.",
         Medium:
-            "Several indicators exceed normal limits. Monitoring and early intervention are advised.",
+            "Some indicators exceed normal ranges. Early intervention, lifestyle adjustments, and follow-up checks are advised.",
         High:
-            "Multiple critical indicators detected. Immediate medical consultation is required.",
+            "Multiple critical indicators detected. Immediate medical consultation and diagnostic testing are required.",
     };
 
     return (
@@ -23,31 +23,97 @@ export default function App() {
 
             <main className="container">
                 <section className="card">
-                    <h2>Problem Statement</h2>
+                    <h2>Introduction</h2>
                     <p>
-                        Modern AI systems often operate as black boxes. While efficient, they deny users the
-                        fundamental right to understand decisions that directly affect their lives in
-                        healthcare, finance, and education.
+                        Artificial Intelligence systems are increasingly used in high-stakes domains such as
+                        healthcare, finance, and education. While these systems offer efficiency and accuracy,
+                        many operate as opaque <em>black boxes</em>, making their decisions difficult for users to
+                        understand or challenge.
+                    </p>
+                    <p>
+                        Our project addresses this issue by designing an <strong>Explainable AI (XAI)</strong>
+                        system that prioritizes transparency, accountability, and ethical responsibility.
                     </p>
                 </section>
 
                 <section className="card">
-                    <h2>Ethical Foundation</h2>
+                    <h2>Problem Statement</h2>
+                    <p>
+                        Opaque AI decision-making systems deny individuals the fundamental right to understand
+                        decisions that directly impact their lives. This lack of transparency reduces trust,
+                        prevents meaningful consent, and raises serious ethical and professional concerns.
+                    </p>
+                </section>
+
+                <section className="card">
+                    <h2>Ethical Framework</h2>
+                    <p>
+                        Our solution is grounded in two core moral theories discussed in professional ethics:
+                    </p>
                     <ul>
                         <li>
-                            <strong>Rights-Based Ethics:</strong> Users have a right to know how decisions affecting
-                            them are made.
+                            <strong>Rights-Based Ethics:</strong> Every individual has a moral right to know and
+                            understand how decisions affecting them are made, especially in healthcare contexts.
                         </li>
                         <li>
-                            <strong>Deontology:</strong> Transparency is a moral duty, not an optional feature.
+                            <strong>Deontological Ethics:</strong> Transparency is a moral duty for developers and
+                            organizations, not an optional feature that can be sacrificed for efficiency.
                         </li>
                     </ul>
                 </section>
 
                 <section className="card">
-                    <h2>Interactive Decision Tree Demo</h2>
+                    <h2>Identified Ethical Dilemma</h2>
+                    <p>
+                        The central dilemma lies in choosing between highly complex black-box models that may
+                        offer marginal accuracy improvements and interpretable models that uphold ethical
+                        responsibility. Prioritizing accuracy alone can undermine user trust and autonomy.
+                    </p>
+                </section>
+
+                <section className="card">
+                    <h2>Proposed Technical Solution</h2>
+                    <p>
+                        We propose a <strong>decision-tree-based explainable AI system</strong>. Decision trees
+                        offer a transparent structure where every decision path can be traced and explained in
+                        human-readable terms.
+                    </p>
+                    <ol>
+                        <li>User data is collected to establish context.</li>
+                        <li>Relevant indicators are analyzed.</li>
+                        <li>A decision is produced using a decision tree.</li>
+                        <li>An explanation module highlights key factors.</li>
+                        <li>Actionable recommendations are provided.</li>
+                    </ol>
+                </section>
+
+                <section className="card">
+                    <h2>System Flowchart</h2>
+                    <p>
+                        The following flowchart illustrates the overall working of our explainable AI system,
+                        from data collection to explanation generation.
+                    </p>
+                    <div className="image-box">
+                        <img src="/flowchart.png" alt="System Flowchart" />
+                    </div>
+                </section>
+
+                <section className="card">
+                    <h2>Decision Tree Structure</h2>
+                    <p>
+                        The decision tree explicitly shows how specific conditions lead to different outcomes.
+                        Each branch represents a logical rule that contributes to the final decision.
+                    </p>
+                    <div className="image-box">
+                        <img src="/decision-tree.png" alt="Decision Tree" />
+                    </div>
+                </section>
+
+                <section className="card">
+                    <h2>Interactive Decision Demo</h2>
                     <p className="muted">
-                        Select a risk level to see both the AI decision and its human-readable explanation.
+                        Select a risk level below to simulate how the explainable decision system produces both
+                        an outcome and a justification.
                     </p>
 
                     <div className="button-row">
@@ -74,20 +140,30 @@ export default function App() {
                 </section>
 
                 <section className="card">
-                    <h2>Why Decision Trees?</h2>
+                    <h2>Ethical Justification</h2>
                     <p>
-                        Decision trees provide full interpretability and auditability, making them ethically
-                        preferable to black-box models in high-stakes, human-impact domains.
+                        By providing a transparent decision path, our system empowers users to understand and
+                        question AI decisions. This reinforces autonomy, informed consent, and professional
+                        accountability.
                     </p>
                 </section>
 
                 <section className="card">
-                    <h2>Impact & Beneficiaries</h2>
+                    <h2>Expected Social and Professional Impact</h2>
                     <ul>
-                        <li><strong>Patients:</strong> Clarity, trust, and autonomy.</li>
-                        <li><strong>Healthcare Providers:</strong> Verifiable AI decisions.</li>
-                        <li><strong>Society & Regulators:</strong> Accountable AI systems.</li>
+                        <li><strong>Patients:</strong> Increased trust and clarity in AI-assisted decisions.</li>
+                        <li><strong>Healthcare Providers:</strong> Auditable and explainable tools.</li>
+                        <li><strong>Regulators:</strong> Systems aligned with the "right to explanation" principle.</li>
                     </ul>
+                </section>
+
+                <section className="card">
+                    <h2>Conclusion</h2>
+                    <p>
+                        This project demonstrates that ethical responsibility and technical effectiveness are
+                        not mutually exclusive. Explainable AI systems can be both practical and morally sound
+                        when transparency is treated as a foundational requirement.
+                    </p>
                 </section>
             </main>
 

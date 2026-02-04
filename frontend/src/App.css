@@ -117,3 +117,17 @@ body {
 .muted {
   color: #6b7280;
 }
+.image-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px dashed #c7d2fe;
+  border-radius: 10px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.image-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}

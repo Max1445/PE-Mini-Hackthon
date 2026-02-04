@@ -1,173 +1,268 @@
 import { useState } from "react";
-import "./App.css";
+import "./index.css";
 
-type RiskLevel = "Low" | "Medium" | "High";
+/* Dummy key – replace later */
+const GEMINI_API_KEY = "AIzaSyBH0azESoaCS2n4n6R5f3ZEUU9uT4XVBnA";
+
+type Risk = "Low" | "Medium" | "High";
 
 export default function App() {
-    const [risk, setRisk] = useState<RiskLevel | null>(null);
+    const [risk, setRisk] = useState<Risk | null>(null);
+    const [sidebarOpen, setSidebarOpen] = useState(true);
+    const [chat, setChat] = useState<string[]>([]);
+    const [input, setInput] = useState("");
 
-    const explanationMap: Record<RiskLevel, string> = {
-        Low: "Patient indicators remain within safe thresholds. Preventive care and routine monitoring are recommended.",
+    const logic: Record<Risk, string> = {
+        Low:
+            "Mild symptoms and no significant risk factors cause the decision tree to terminate early.",
         Medium:
-            "Some indicators exceed normal ranges. Early intervention, lifestyle adjustments, and follow-up checks are advised.",
+            "Moderate symptoms or one risk factor activate an intermediate decision node.",
         High:
-            "Multiple critical indicators detected. Immediate medical consultation and diagnostic testing are required.",
+            "Multiple critical indicators exceed predefined thresholds, triggering a high-risk classification.",
     };
+
+    const ethics: Record<Risk, string> = {
+        Low: "Avoids unnecessary intervention, respecting patient autonomy.",
+        Medium:
+            "Balances caution with transparency and non-maleficence.",
+        High:
+            "Fulfills moral duty to warn and prevent serious harm.",
+    };
+
+    async function sendMessage() {
+        if (!input.trim()) return;
+
+        const userMessage = input;
+        setChat((c) => [...c, `You: ${userMessage}`]);
+        setInput("");
+
+        try {
+            const response = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                role: "user",
+                                parts: [
+                                    {
+                                        text: `
+You are an explainable AI assistant for a healthcare decision system.
+
+Context:
+- The system uses a decision tree to classify patient risk (Low, Medium, High)
+- The goal is transparency and ethical justification
+- Use Rights-Based Ethics and Deontological Ethics
+- Explain decisions clearly and concisely
+
+User question:
+${userMessage}
+                  `,
+                                    },
+                                ],
+                            },
+                        ],
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            const aiText =
+                data?.candidates?.[0]?.content?.parts?.[0]?.text ??
+                "AI: Unable to generate a response.";
+
+            setChat((c) => [...c, `AI: ${aiText}`]);
+        } catch (error) {
+            setChat((c) => [
+                ...c,
+                "AI: Error contacting Gemini API. Check console.",
+            ]);
+            console.error(error);
+        }
+    }
+
 
     return (
         <div className="app">
-            <header className="header">
-                <h1>Explainable AI for Decision Transparency</h1>
-                <p>Moral Theories Mini-Hackathon | Team Translucent</p>
-            </header>
+            {/* SIDEBAR */}
+            <nav className={`sidebar ${sidebarOpen ? "" : "closed"}`}>
+                <button
+                    className="toggle-btn"
+                    onClick={() => setSidebarOpen(!sidebarOpen)}
+                >
+                    {sidebarOpen ? "⟨⟨" : "⟩⟩"}
+                </button>
 
-            <main className="container">
-                <section className="card">
-                    <h2>Introduction</h2>
+                {sidebarOpen && (
+                    <>
+                        <h2>Team Translucent</h2>
+                        <a href="#overview">Overview</a>
+                        <a href="#flowchart">Flowchart</a>
+                        <a href="#tree">Decision Tree</a>
+                        <a href="#demo">Interactive Demo</a>
+                        <a href="#chat">AI Assistant</a>
+                    </>
+                )}
+            </nav>
+
+            {/* MAIN */}
+            <main className={`main ${sidebarOpen ? "" : "sidebar-closed"}`}>
+                <section id="overview" className="section">
+                    <h1>Explainable AI for Ethical Decision-Making</h1>
                     <p>
-                        Artificial Intelligence systems are increasingly used in high-stakes domains such as
-                        healthcare, finance, and education. While these systems offer efficiency and accuracy,
-                        many operate as opaque <em>black boxes</em>, making their decisions difficult for users to
-                        understand or challenge.
-                    </p>
-                    <p>
-                        Our project addresses this issue by designing an <strong>Explainable AI (XAI)</strong>
-                        system that prioritizes transparency, accountability, and ethical responsibility.
+                        This project demonstrates how AI systems can provide transparent,
+                        interpretable, and ethically justified decisions in healthcare.
                     </p>
                 </section>
 
-                <section className="card">
-                    <h2>Problem Statement</h2>
+                <section className="section">
+                    <h2>Explainable Artificial Intelligence (XAI)</h2>
                     <p>
-                        Opaque AI decision-making systems deny individuals the fundamental right to understand
-                        decisions that directly impact their lives. This lack of transparency reduces trust,
-                        prevents meaningful consent, and raises serious ethical and professional concerns.
+                        Explainable Artificial Intelligence (XAI) refers to AI systems that are
+                        designed to make their decision-making processes transparent,
+                        interpretable, and understandable to humans.
+                    </p>
+                    <p>
+                        Unlike black-box models, XAI systems allow users to inspect how inputs are
+                        transformed into outputs, enabling trust, accountability, and meaningful
+                        oversight—especially in high-stakes domains such as healthcare.
                     </p>
                 </section>
 
-                <section className="card">
-                    <h2>Ethical Framework</h2>
+                <section className="section">
+                    <h2>Moral Theories Underpinning the System</h2>
+
                     <p>
-                        Our solution is grounded in two core moral theories discussed in professional ethics:
+                        <strong>Rights-Based Ethics:</strong> Individuals have a moral right to
+                        understand automated decisions that directly affect their health, safety,
+                        and well-being. This system ensures that explanations are provided as a
+                        fundamental right, not an optional feature.
                     </p>
+
+                    <p>
+                        <strong>Deontological Ethics:</strong> From a duty-based perspective,
+                        transparency is an ethical obligation. The system is designed to explain
+                        every outcome because it is morally required to do so, regardless of
+                        efficiency gains.
+                    </p>
+                </section>
+
+                <section className="section">
+                    <h2>Project Objectives</h2>
                     <ul>
-                        <li>
-                            <strong>Rights-Based Ethics:</strong> Every individual has a moral right to know and
-                            understand how decisions affecting them are made, especially in healthcare contexts.
-                        </li>
-                        <li>
-                            <strong>Deontological Ethics:</strong> Transparency is a moral duty for developers and
-                            organizations, not an optional feature that can be sacrificed for efficiency.
-                        </li>
+                        <li>Design an AI decision system that is inherently explainable</li>
+                        <li>Demonstrate ethical accountability using moral theories</li>
+                        <li>Enable users to understand, question, and challenge decisions</li>
+                        <li>Bridge the gap between ethical theory and practical system design</li>
                     </ul>
                 </section>
 
-                <section className="card">
-                    <h2>Identified Ethical Dilemma</h2>
+                <section id="flowchart" className="section">
+                    <h2>System Workflow Flowchart</h2>
+                    <img src="/flowchart.png" className="diagram" />
+                </section>
+
+                <section id="tree" className="section">
+                    <h2>Decision Tree Model</h2>
+                    <img src="/decision-tree.png" className="diagram" />
+                </section>
+
+                <section className="section">
+                    <h2>Why Healthcare Decisions?</h2>
                     <p>
-                        The central dilemma lies in choosing between highly complex black-box models that may
-                        offer marginal accuracy improvements and interpretable models that uphold ethical
-                        responsibility. Prioritizing accuracy alone can undermine user trust and autonomy.
+                        Healthcare decisions directly impact human lives and therefore demand a
+                        higher standard of ethical responsibility. Errors, bias, or unexplained
+                        outcomes can lead to loss of trust, delayed treatment, or serious harm.
+                    </p>
+                    <p>
+                        By demonstrating explainability in a healthcare context, this project
+                        highlights how ethical AI principles can be operationalized in real-world,
+                        high-stakes environments.
                     </p>
                 </section>
 
-                <section className="card">
-                    <h2>Proposed Technical Solution</h2>
-                    <p>
-                        We propose a <strong>decision-tree-based explainable AI system</strong>. Decision trees
-                        offer a transparent structure where every decision path can be traced and explained in
-                        human-readable terms.
-                    </p>
-                    <ol>
-                        <li>User data is collected to establish context.</li>
-                        <li>Relevant indicators are analyzed.</li>
-                        <li>A decision is produced using a decision tree.</li>
-                        <li>An explanation module highlights key factors.</li>
-                        <li>Actionable recommendations are provided.</li>
-                    </ol>
-                </section>
 
-                <section className="card">
-                    <h2>System Flowchart</h2>
+                <section id="demo" className="section">
+                    <h2>Interactive Decision Demonstration</h2>
+
                     <p>
-                        The following flowchart illustrates the overall working of our explainable AI system,
-                        from data collection to explanation generation.
+                        This interactive demonstration simulates how an explainable AI system
+                        evaluates patient data and arrives at a risk classification. Unlike
+                        black-box models, every outcome shown here is accompanied by a clear
+                        logical and ethical explanation.
                     </p>
-                    <div className="image-box">
-                        <img src="/flowchart.png" alt="System Flowchart" />
+
+                    <h3>Scenario Context</h3>
+                    <p>
+                        Consider a healthcare triage system that must assess a patient’s condition
+                        based on reported symptoms and known risk factors. The goal is not only to
+                        classify risk, but to justify that classification in a transparent and
+                        ethically responsible manner.
+                    </p>
+
+                    <h3>Select a Risk Scenario</h3>
+                    <div className="controls">
+                        <button onClick={() => setRisk("Low")}>Low Risk</button>
+                        <button onClick={() => setRisk("Medium")}>Medium Risk</button>
+                        <button onClick={() => setRisk("High")}>High Risk</button>
                     </div>
-                </section>
 
-                <section className="card">
-                    <h2>Decision Tree Structure</h2>
-                    <p>
-                        The decision tree explicitly shows how specific conditions lead to different outcomes.
-                        Each branch represents a logical rule that contributes to the final decision.
-                    </p>
-                    <div className="image-box">
-                        <img src="/decision-tree.png" alt="Decision Tree" />
-                    </div>
-                </section>
-
-                <section className="card">
-                    <h2>Interactive Decision Demo</h2>
-                    <p className="muted">
-                        Select a risk level below to simulate how the explainable decision system produces both
-                        an outcome and a justification.
-                    </p>
-
-                    <div className="button-row">
-                        {(["Low", "Medium", "High"] as RiskLevel[]).map((level) => (
-                            <button
-                                key={level}
-                                className={`risk-btn ${level.toLowerCase()}`}
-                                onClick={() => setRisk(level)}
-                            >
-                                {level} Risk
-                            </button>
-                        ))}
-                    </div>
+                    {!risk && (
+                        <p style={{ marginTop: "1rem", color: "#6b7280" }}>
+                            Select a scenario to observe how the decision logic and ethical reasoning
+                            evolve.
+                        </p>
+                    )}
 
                     {risk && (
                         <div className="explanation">
-                            <h3>AI Decision Explanation</h3>
+                            <h4>Decision Outcome: {risk} Risk</h4>
+
                             <p>
-                                <strong>Predicted Risk Level:</strong> {risk}
+                                <strong>Decision Path Explanation:</strong><br />
+                                {logic[risk]}
                             </p>
-                            <p>{explanationMap[risk]}</p>
+
+                            <p>
+                                <strong>Ethical Justification:</strong><br />
+                                {ethics[risk]}
+                            </p>
+
+                            <p>
+                                <strong>Ethical Theory Applied:</strong><br />
+                                {risk === "Low" &&
+                                    "Rights-Based Ethics – The system avoids unnecessary intervention, respecting the patient’s right to autonomy."}
+                                {risk === "Medium" &&
+                                    "Deontological Ethics – The system fulfills its duty to warn while maintaining proportionality."}
+                                {risk === "High" &&
+                                    "Deontological and Rights-Based Ethics – The system has a moral obligation to explain and act due to foreseeable harm."}
+                            </p>
+
+                            <p>
+                                <strong>Real-World Implication:</strong><br />
+                                {risk === "Low" &&
+                                    "The patient can be reassured without excessive medical intervention."}
+                                {risk === "Medium" &&
+                                    "The patient is advised to seek monitoring or further consultation."}
+                                {risk === "High" &&
+                                    "Immediate medical attention is recommended, with full explanation provided."}
+                            </p>
                         </div>
                     )}
-                </section>
 
-                <section className="card">
-                    <h2>Ethical Justification</h2>
-                    <p>
-                        By providing a transparent decision path, our system empowers users to understand and
-                        question AI decisions. This reinforces autonomy, informed consent, and professional
-                        accountability.
+                    <p style={{ marginTop: "1.5rem" }}>
+                        This demonstration highlights how ethical principles can be embedded
+                        directly into AI system design, ensuring that automated decisions remain
+                        transparent, contestable, and aligned with human values.
                     </p>
                 </section>
 
-                <section className="card">
-                    <h2>Expected Social and Professional Impact</h2>
-                    <ul>
-                        <li><strong>Patients:</strong> Increased trust and clarity in AI-assisted decisions.</li>
-                        <li><strong>Healthcare Providers:</strong> Auditable and explainable tools.</li>
-                        <li><strong>Regulators:</strong> Systems aligned with the "right to explanation" principle.</li>
-                    </ul>
-                </section>
-
-                <section className="card">
-                    <h2>Conclusion</h2>
-                    <p>
-                        This project demonstrates that ethical responsibility and technical effectiveness are
-                        not mutually exclusive. Explainable AI systems can be both practical and morally sound
-                        when transparency is treated as a foundational requirement.
-                    </p>
-                </section>
             </main>
-
-            <footer className="footer">© 2026 Team Translucent | Professional Ethics – CSE</footer>
         </div>
     );
 }
